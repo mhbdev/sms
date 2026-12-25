@@ -1,8 +1,9 @@
 # `@mhbdev/sms`
 
 Provider-neutral SMS delivery clients for Node.js 20+ and Bun, with first-class
-adapters for [Kavenegar](https://kavenegar.com/rest.html) and
-[SMS.ir](https://sms.ir/rest-api/).
+adapters for [Kavenegar](https://kavenegar.com/rest.html),
+[SMS.ir](https://sms.ir/rest-api/), and
+[Faraz SMS](https://docs.farazsms.com).
 
 The package uses the platform `fetch` API and Zod for strict runtime validation of
 configuration, requests, and provider responses. It supports injected transports for
@@ -78,19 +79,51 @@ SMS.ir raw and bulk contracts intentionally do not expose `sender`, `localId`,
 or `tag`; SMS.ir uses the configured `lineNumber` and rejects unsupported fields
 at runtime instead of silently ignoring them.
 
+## Faraz SMS
+
+```ts
+import { FarazSmsProvider } from "@mhbdev/sms/farazsms";
+
+const sms = new FarazSmsProvider({
+	apiKey: process.env.FARAZSMS_API_KEY!,
+	lineNumber: "90008361",
+});
+
+await sms.sendMessage({
+	recipient: "09121234567",
+	message: "Your order is ready.",
+});
+
+await sms.sendTemplate({
+	recipient: "09121234567",
+	code: "otp-pattern",
+	attributes: { code: "123456" },
+});
+```
+
+Faraz SMS authenticates with the `Api-Key` header and sends JSON to
+`https://api.farazsms.com`. Raw and bulk contracts use the configured
+`lineNumber` and `numberFormat` (`english` by default). Recipients may be local
+`09…` numbers or `+98` numbers, which the adapter converts to the local form.
+Pattern/`sendTemplate` requests use a panel pattern `code` and named
+`attributes`. Faraz SMS raw and bulk contracts reject unsupported `sender`,
+`localId`, and `tag` fields at runtime.
+
 ## Capability surface
 
-Both adapters expose raw sending, provider-specific template sending, and the
+The adapters expose raw sending, provider-specific template sending, and the
 provider's delivery/reporting operations. Kavenegar additionally exposes
 send-array, scheduled-message cancellation, status-by-local-id, inbox, and
 inbox-count operations. SMS.ir additionally exposes like-to-like delivery,
-scheduled-pack cancellation, message status, and pack reports.
+scheduled-pack cancellation, message status, and pack reports. Faraz SMS
+additionally exposes like-to-like delivery, send-request reports, and inbox
+reads.
 
 The capability contracts are generic so provider-specific request and result
 types remain precise. Use `SmsMessageScheduler` for message-ID cancellation and
 `SmsPackScheduler` for providers that cancel a provider-managed scheduled pack.
 
-Use provider-specific types when a capability is not shared by both services. The
+Use provider-specific types when a capability is not shared by every service. The
 root import keeps the existing `@dordoone/sms` contract names available for
 migrations:
 
@@ -116,9 +149,10 @@ const sms = new SmsIrProvider({
 });
 ```
 
-Provider failures are represented by `KavenegarError` or `SmsIrError`. Errors
-retain their original `cause`, stable error codes, provider status, HTTP status,
-and retry metadata without including API keys in messages.
+Provider failures are represented by `KavenegarError`, `SmsIrError`, or
+`FarazSmsError`. Errors retain their original `cause`, stable error codes,
+provider status, HTTP status, and retry metadata without including API keys in
+messages.
 
 Provider-level HTTP retries continue to apply to read operations. Send operations
 are issued once per provider attempt; the pool only retries or fails over when a
@@ -139,6 +173,7 @@ import {
 	SmsProviderPool,
 	WeightedRoundRobinStrategy,
 } from "@mhbdev/sms";
+import { FarazSmsProvider } from "@mhbdev/sms/farazsms";
 import { KavenegarSmsProvider } from "@mhbdev/sms/kavenegar";
 import { SmsIrProvider } from "@mhbdev/sms/sms-ir";
 
@@ -149,6 +184,10 @@ const kavenegar = new KavenegarSmsProvider({
 const smsIr = new SmsIrProvider({
 	apiKey: process.env.SMS_IR_API_KEY!,
 	lineNumber: "300000000000",
+});
+const farazSms = new FarazSmsProvider({
+	apiKey: process.env.FARAZSMS_API_KEY!,
+	lineNumber: "90008361",
 });
 
 const pool = new SmsProviderPool({
@@ -173,6 +212,18 @@ const pool = new SmsProviderPool({
 					signal: message.signal,
 				}),
 			// Map portable template fields to SMS.ir's templateId and named parameters here.
+		},
+		{
+			name: "farazsms",
+			priority: 3,
+			sendMessage: (message) =>
+				farazSms.sendMessage({
+					recipient: message.recipient,
+					message: message.message,
+					sendAt: message.sendAt,
+					signal: message.signal,
+				}),
+			// Map portable template fields to Faraz SMS pattern code and attributes here.
 		},
 	],
 	circuitBreaker: { failureThreshold: 3, cooldownMs: 30_000 },
@@ -227,8 +278,8 @@ dedicated provider credentials.
 
 The existing raw/template contracts and Kavenegar exports are preserved. Replace
 the package name, then move provider-specific imports to `@mhbdev/sms/kavenegar`
-when you want the explicit subpath form. The provider-neutral interfaces can be
-used unchanged.
+when you want the explicit subpath form. Faraz SMS is available from
+`@mhbdev/sms/farazsms`. The provider-neutral interfaces can be used unchanged.
 
 ## License
 
