@@ -63,10 +63,11 @@ behavior and should use provider idempotency/local-ID features where available.
 
 ## Compatibility boundary
 
-The root package and the `/kavenegar` and `/sms-ir` subpaths are public entry
-points. Legacy names, including `SmsIrSmsProvider` and the Kavenegar parser and
-error exports, are retained deliberately. Internal refactors must validate
-these entrypoints with TypeScript import tests and package-tarball smoke tests.
+The root package and the `/kavenegar`, `/sms-ir`, and `/farazsms` subpaths are
+public entry points. Legacy names, including `SmsIrSmsProvider` and the
+Kavenegar parser and error exports, are retained deliberately. Internal
+refactors must validate these entrypoints with TypeScript import tests and
+package-tarball smoke tests.
 
 Capability mismatches between providers are documented rather than hidden by
 the shared interfaces. Redesigning those contracts is a separate migration

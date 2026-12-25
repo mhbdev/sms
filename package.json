@@ -1,7 +1,7 @@
 {
 	"name": "@mhbdev/sms",
 	"version": "0.2.4",
-	"description": "Provider-neutral SMS delivery clients for Kavenegar and SMS.ir.",
+	"description": "Provider-neutral SMS delivery clients for Kavenegar, SMS.ir, and Faraz SMS.",
 	"license": "MIT",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -23,6 +23,7 @@
 		"sms",
 		"sms.ir",
 		"kavenegar",
+		"farazsms",
 		"iran",
 		"typescript",
 		"otp"
@@ -49,6 +50,11 @@
 			"types": "./dist/sms-ir.d.ts",
 			"import": "./dist/sms-ir.js",
 			"default": "./dist/sms-ir.js"
+		},
+		"./farazsms": {
+			"types": "./dist/farazsms.d.ts",
+			"import": "./dist/farazsms.js",
+			"default": "./dist/farazsms.js"
 		},
 		"./package.json": "./package.json"
 	},
