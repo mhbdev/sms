@@ -1,3 +1,21 @@
+export type {
+	FarazSmsBulkMessage,
+	FarazSmsBulkSendResult,
+	FarazSmsInboxPage,
+	FarazSmsInboxQuery,
+	FarazSmsLikeToLikeMessage,
+	FarazSmsMessage,
+	FarazSmsNumberFormat,
+	FarazSmsProviderOptions,
+	FarazSmsReceivedMessage,
+	FarazSmsSendRequest,
+	FarazSmsSendRequestItem,
+	FarazSmsSendRequestItemQuery,
+	FarazSmsSendRequestQuery,
+	FarazSmsSendResult,
+	FarazSmsStatusQuery,
+	FarazSmsTemplateMessage,
+} from "./contracts/farazsms.js";
 export type { SmsHttpFetcher, SmsHttpOptions } from "./contracts/http.js";
 export type {
 	KavenegarBulkRequest,
@@ -70,6 +88,7 @@ export type {
 	SmsIrStatusQuery,
 	SmsIrTemplateMessage,
 } from "./contracts/sms-ir.js";
+export { FarazSmsError } from "./errors/farazsms-error.js";
 export { KavenegarError } from "./errors/kavenegar-error.js";
 export {
 	SmsProviderError,
@@ -84,6 +103,16 @@ export {
 	PriorityRoutingStrategy,
 	WeightedRoundRobinStrategy,
 } from "./pool/strategies.js";
+export {
+	parseFarazSmsInbox,
+	parseFarazSmsLikeToLikeResult,
+	parseFarazSmsPayload,
+	parseFarazSmsSendRequest,
+	parseFarazSmsSendRequestItems,
+	parseFarazSmsSendRequests,
+	parseFarazSmsSendResult,
+} from "./providers/farazsms/farazsms-api.js";
+export { FarazSmsProvider } from "./providers/farazsms/farazsms-provider.js";
 export {
 	parseKavenegarCancellationResponse,
 	parseKavenegarCountResponse,

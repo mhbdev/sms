@@ -73,6 +73,12 @@ export const smsIrOptionsSchema = transportOptionsSchema.extend({
 	lineNumber: z.union([nonBlankStringSchema, positiveIntegerSchema]),
 });
 
+export const farazSmsOptionsSchema = transportOptionsSchema.extend({
+	apiKey: nonBlankStringSchema,
+	lineNumber: z.union([nonBlankStringSchema, positiveIntegerSchema]),
+	numberFormat: z.enum(["english", "persian"]).optional(),
+});
+
 export const smsMessageSchema = z
 	.object({
 		recipient: nonBlankStringSchema,
@@ -107,6 +113,24 @@ export const smsIrMessageSchema = z
 export const smsIrBulkMessageSchema = z
 	.object({
 		recipients: z.array(nonBlankStringSchema).min(1).max(100),
+		message: nonBlankStringSchema,
+		sendAt: sendAtSchema.optional(),
+		signal: abortSignalSchema.optional(),
+	})
+	.strict();
+
+export const farazSmsMessageSchema = z
+	.object({
+		recipient: nonBlankStringSchema,
+		message: nonBlankStringSchema,
+		sendAt: sendAtSchema.optional(),
+		signal: abortSignalSchema.optional(),
+	})
+	.strict();
+
+export const farazSmsBulkMessageSchema = z
+	.object({
+		recipients: z.array(nonBlankStringSchema).min(1).max(1_000),
 		message: nonBlankStringSchema,
 		sendAt: sendAtSchema.optional(),
 		signal: abortSignalSchema.optional(),
@@ -238,6 +262,58 @@ export const packQuerySchema = z
 	.object({
 		pageNumber: positiveIntegerSchema.optional(),
 		pageSize: positiveIntegerSchema.optional(),
+		signal: abortSignalSchema.optional(),
+	})
+	.strict();
+
+export const farazSmsTemplateSchema = z
+	.object({
+		recipient: nonBlankStringSchema,
+		code: nonBlankStringSchema,
+		attributes: z.record(nonBlankStringSchema, z.string()),
+		signal: abortSignalSchema.optional(),
+	})
+	.strict();
+
+export const farazSmsLikeToLikeSchema = z
+	.object({
+		recipients: z.array(nonBlankStringSchema).min(1).max(1_000),
+		messages: z.array(nonBlankStringSchema).min(1).max(1_000),
+		sendAt: sendAtSchema.optional(),
+		signal: abortSignalSchema.optional(),
+	})
+	.refine((value) => value.recipients.length === value.messages.length, {
+		message: "Recipients and messages must have equal lengths",
+		path: ["messages"],
+	})
+	.strict();
+
+export const farazSmsSendRequestQuerySchema = z
+	.object({
+		page: positiveIntegerSchema.optional(),
+		limit: positiveIntegerSchema.optional(),
+		search: z.string().optional(),
+		status: z.string().optional(),
+		type: z.string().optional(),
+		lineId: positiveIntegerSchema.optional(),
+		signal: abortSignalSchema.optional(),
+	})
+	.strict();
+
+export const farazSmsSendRequestItemQuerySchema = z
+	.object({
+		page: positiveIntegerSchema.optional(),
+		limit: positiveIntegerSchema.optional(),
+		search: z.string().optional(),
+		status: z.string().optional(),
+		signal: abortSignalSchema.optional(),
+	})
+	.strict();
+
+export const farazSmsInboxQuerySchema = z
+	.object({
+		page: positiveIntegerSchema.optional(),
+		limit: positiveIntegerSchema.optional(),
 		signal: abortSignalSchema.optional(),
 	})
 	.strict();

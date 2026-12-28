@@ -26,6 +26,7 @@ remain available, including:
 Provider-specific imports can be made explicit:
 
 ```ts
+import { FarazSmsProvider } from "@mhbdev/sms/farazsms";
 import { KavenegarSmsProvider } from "@mhbdev/sms/kavenegar";
 import { SmsIrProvider } from "@mhbdev/sms/sms-ir";
 ```
@@ -35,5 +36,7 @@ provider format, preserves injected fetchers, applies a 10-second default
 timeout, and rejects malformed successful responses.
 
 Kavenegar also supports a default `sender` option and per-message sender
-overrides for raw, bulk, and send-array requests. SMS.ir uses `lineNumber`
-instead; its raw and bulk inputs reject unsupported sender/local-id/tag fields.
+overrides for raw, bulk, and send-array requests. SMS.ir and Faraz SMS use
+`lineNumber` instead; their raw and bulk inputs reject unsupported
+sender/local-id/tag fields. Faraz SMS pattern sends use a `code` and named
+`attributes`.
