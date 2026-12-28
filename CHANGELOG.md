@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.2.5
+
+### Patch Changes
+
+- [#26](https://github.com/mhbdev/sms/pull/26) [`7f095ce`](https://github.com/mhbdev/sms/commit/7f095ce6c75df2c3b3ed8decbb5a04d1e6e1ac1e) Thanks [@ghaffari273](https://github.com/ghaffari273)! - Add a Faraz SMS adapter with simple, pattern, bulk, peer-to-peer, delivery-status, send-request, and inbox operations.
+
 ## 0.2.4
 
 ### Patch Changes
